@@ -134,7 +134,7 @@ test("tasks: register, duplicate 409, claim, invalid evidence 400, complete, ver
     method: "POST",
     body: {
       evidence: {
-        filesChanged: ["src/server.ts"],
+        filesChanged: ["apps/vantelune/src/server.ts"],
         buildResults: [{ command: "npm test", exitCode: 0 }],
         verificationInstructions: ["Re-run npm test."],
         executionLogs: ["npm test: pass"],

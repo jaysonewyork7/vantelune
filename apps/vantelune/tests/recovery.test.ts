@@ -51,7 +51,7 @@ test("restart recovery: state + audit chain survive a server restart", async () 
   await post(first, "/api/tasks/claim", { workerId: "recovery-test" });
   const completed = await post(first, "/api/tasks/rec-1/complete", {
     evidence: {
-      filesChanged: ["src/store.ts"],
+      filesChanged: ["apps/vantelune/src/store.ts"],
       buildResults: [{ command: "npm test", exitCode: 0 }],
       verificationInstructions: ["Re-run npm test."],
       executionLogs: ["npm test: pass"],

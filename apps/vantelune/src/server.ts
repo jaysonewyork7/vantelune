@@ -33,13 +33,35 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStore, FOUNDATION, type VanteluneStore } from "./store.js";
 import { isConsequentialKind } from "./guard.js";
 import type { Evidence } from "../../vantelune-core/src/lib/evidence.js";
 
 const PROJECT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const WORKSPACE_ROOT = resolve(process.env.VANTELUNE_WORKSPACE_ROOT ?? join(PROJECT_ROOT, "..", ".."));
+
+// Evidence truth check (server layer): claimed files must exist inside the
+// workspace; a supplied commitHash must at least be a full SHA. Passing this
+// makes evidence CLAIMED, never VERIFIED — Critic attestation is separate.
+function verifyEvidenceTruth(evidence: Evidence): string[] {
+  const problems: string[] = [];
+  for (const file of evidence.filesChanged ?? []) {
+    if (typeof file !== "string" || file.trim().length === 0) continue;
+    const abs = resolve(WORKSPACE_ROOT, file);
+    const rel = relative(WORKSPACE_ROOT, abs);
+    if (rel.startsWith(".." + sep) || rel === "..") {
+      problems.push(`filesChanged escapes workspace: ${file}`);
+    } else if (!existsSync(abs)) {
+      problems.push(`filesChanged not found in workspace: ${file}`);
+    }
+  }
+  if (evidence.commitHash != null && !/^[0-9a-f]{40}$/i.test(evidence.commitHash)) {
+    problems.push("commitHash is not a full 40-char SHA");
+  }
+  return problems;
+}
 const PUBLIC_DIR = join(PROJECT_ROOT, "public");
 const DEFAULT_DATA_DIR = join(PROJECT_ROOT, "data");
 
@@ -201,12 +223,17 @@ export function createRequestHandler(store: VanteluneStore) {
             sendJson(res, 400, { error: "evidence object is required to complete a task" });
             return;
           }
+          const truthProblems = verifyEvidenceTruth(body.evidence as unknown as Evidence);
+          if (truthProblems.length > 0) {
+            sendJson(res, 400, { error: "invalid_evidence", missing: truthProblems, task: null });
+            return;
+          }
           const result = store.completeTask(taskId, body.evidence as unknown as Evidence);
           if (!result.completed) {
             sendJson(res, 400, { error: `cannot complete: ${result.reason}`, missing: result.missing ?? [], task: result.task });
             return;
           }
-          sendJson(res, 200, { task: result.task });
+          sendJson(res, 200, { task: result.task, evidenceStatus: "CLAIMED" });
           return;
         }
         if (!isRecord(body) || typeof body.error !== "string" || body.error.trim().length === 0) {
