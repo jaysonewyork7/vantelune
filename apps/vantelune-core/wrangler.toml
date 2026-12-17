@@ -1,0 +1,25 @@
+# Vantelune Core — Cloudflare Workers backend
+# https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "vantelune-core"
+main = "src/index.ts"
+compatibility_date = "2026-12-07"
+
+# Non-secret defaults only. Secrets (API keys, bot tokens) must be set via
+# `wrangler secret put` or the Cloudflare dashboard — never in this file.
+[vars]
+DEMO_MODE = "false"
+
+# D1 database. database_id is a placeholder: create the database with
+# `wrangler d1 create vantelune-core` and paste the real id here before deploying.
+# Do NOT create remote resources without explicit approval.
+[[d1_databases]]
+binding = "DB"
+database_name = "vantelune-core"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Static assets (frontend) served from ./public by Workers Static Assets.
+[assets]
+directory = "./public"
+not_found_handling = "single-page-application"

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vantelune Core privacy notice — what is stored, where your prompts go, and how to delete your data.">
+  <meta name="color-scheme" content="dark">
+  <title>Privacy notice — Vantelune Core</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232dd4a8'/%3E%3Ctext x='16' y='23' font-size='18' font-weight='bold' text-anchor='middle' fill='%2304202b' font-family='sans-serif'%3EN%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="aurora-band" aria-hidden="true"></div>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <div>
+        <p class="brand-name" style="margin:0;">Vantelune Core</p>
+        <p class="brand-tag">A clear light for your questions</p>
+      </div>
+    </div>
+    <div class="header-spacer"></div>
+    <a href="/">← Back to chat</a>
+  </header>
+
+  <main class="page" id="main">
+    <h1>Privacy notice</h1>
+    <p class="muted">Last updated: December 2026. This notice describes what Vantelune Core stores and where your prompts go. It is a short summary, not a legal document.</p>
+
+    <h2>What is stored</h2>
+    <ul>
+      <li><strong>Conversations are stored only if you opt in.</strong> History is off by default. If you turn on “Save history”, the conversations you send while it is on are stored so they can be listed in the sidebar on this device/browser.</li>
+      <li><strong>A secure guest ID cookie</strong> is used to associate opted-in saved conversations with this browser. It does not contain your messages.</li>
+      <li>If history is off, your messages are sent to the AI provider to generate a reply and are not saved by Vantelune Core as a conversation.</li>
+    </ul>
+
+    <h2>Where your prompts go</h2>
+    <p>When you send a message, your prompt is sent to the AI provider currently selected in the app. Changing provider changes where your data is sent — the app shows a notice when you change it.</p>
+    <p>Configured provider(s): <strong id="provider-list">loading…</strong></p>
+    <p class="muted">The provider processes your prompt to generate a reply. That provider’s own terms and privacy policy apply to its handling of the prompt. Vantelune Core does not send your prompt to any other provider.</p>
+
+    <h2>How to delete your data</h2>
+    <ul>
+      <li>In the app, use <strong>Delete</strong> (✕) next to a conversation to remove that conversation, or <strong>Delete all conversations</strong> to remove every saved conversation.</li>
+      <li>Turning “Save history” off stops new conversations from being saved; it does not delete conversations already saved — use the delete controls for those.</li>
+      <li>Clearing your browser cookies removes the guest ID cookie from this browser.</li>
+    </ul>
+
+    <h2>What Vantelune Core does not promise</h2>
+    <ul>
+      <li>AI answers can be wrong, incomplete, or out of date. Check important facts before acting on them.</li>
+      <li>Vantelune Core does not promise that replies are always correct, that the service is always available, or that there are no limits on use. Limits, if any, are set by the server configuration.</li>
+    </ul>
+
+    <p><a href="/">← Back to chat</a></p>
+  </main>
+
+  <script>
+    // Show the configured provider(s) dynamically from /api/config.
+    // If the server is not reachable, say so honestly instead of guessing.
+    (function () {
+      var el = document.getElementById('provider-list');
+      fetch('/api/config')
+        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+        .then(function (data) {
+          var providers = Array.isArray(data.providers) ? data.providers : [];
+          if (!providers.length) {
+            el.textContent = 'no provider configured yet';
+            return;
+          }
+          el.textContent = providers.map(function (p) {
+            return p.model ? p.id + ' (' + p.model + ')' : p.id;
+          }).join(', ');
+        })
+        .catch(function () {
+          el.textContent = 'no provider configured yet (could not load configuration)';
+        });
+    })();
+  </script>
+</body>
+</html>

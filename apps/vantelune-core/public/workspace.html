@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantelune Core Workspace</title>
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy-2: #12294d;
+    --navy-3: #1b3a63;
+    --teal: #14b8a6;
+    --teal-dark: #0d9488;
+    --ink: #e8eef7;
+    --ink-dim: #a9bad1;
+    --card: #10263f;
+    --border: #23456e;
+    --warn-bg: #3a2b0b;
+    --warn-ink: #ffd9a0;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--navy);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  a { color: var(--teal); }
+  header {
+    background: var(--navy-2);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: .02em; }
+  header h1 span { color: var(--teal); }
+  header p { margin: .25rem 0 0; color: var(--ink-dim); font-size: .95rem; }
+  main { max-width: 880px; margin: 0 auto; padding: 1.25rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  label { display: block; font-weight: 600; margin: .75rem 0 .3rem; }
+  label .hint { font-weight: 400; color: var(--ink-dim); font-size: .9em; }
+  textarea, select, input[type="text"] {
+    width: 100%;
+    background: var(--navy);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .6rem .7rem;
+    font: inherit;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  textarea:focus, select:focus, input:focus, button:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .row { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  .actions { display: flex; gap: .75rem; margin-top: 1rem; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: .65rem 1.25rem;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-run { background: var(--teal); color: #04211d; }
+  .btn-run:hover:not(:disabled) { background: var(--teal-dark); color: #fff; }
+  .btn-stop { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .btn-stop:hover:not(:disabled) { background: rgba(248, 113, 113, .12); }
+  .btn-ghost { background: transparent; color: var(--ink-dim); border: 1px solid var(--border); }
+  .disclaimer {
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+    border: 1px solid #6b4d16;
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: .95rem;
+  }
+  .status { font-weight: 600; }
+  .status[data-state="running"] { color: var(--teal); }
+  .status[data-state="cancelled"] { color: var(--danger); }
+  .status[data-state="completed"] { color: #86efac; }
+  .status[data-state="partial"] { color: var(--warn-ink); }
+  .agent {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .9rem 1rem;
+    margin-bottom: .75rem;
+    background: var(--navy-2);
+  }
+  .agent h3 { margin: 0 0 .3rem; font-size: 1.05rem; text-transform: capitalize; }
+  .agent .meta { color: var(--ink-dim); font-size: .88rem; margin-bottom: .5rem; }
+  .agent .meta b { color: var(--ink); font-weight: 600; }
+  .agent pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 0;
+    font: inherit;
+    font-size: .95rem;
+  }
+  .pill {
+    display: inline-block;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .1rem .5rem;
+    border-radius: 999px;
+    background: var(--navy-3);
+    color: var(--teal);
+    margin-left: .4rem;
+    vertical-align: middle;
+  }
+  .pill.failed, .pill.blocked { background: #4a1d1d; color: var(--danger); }
+  .pill.cancelled { background: #4a1d1d; color: var(--danger); }
+  .combined { white-space: pre-wrap; word-wrap: break-word; }
+  .muted { color: var(--ink-dim); font-size: .92rem; }
+  .proposal {
+    border-left: 3px solid var(--teal);
+    padding: .5rem .75rem;
+    margin: .5rem 0;
+    background: var(--navy-2);
+  }
+  .proposal code { color: var(--ink-dim); font-size: .85rem; }
+  .error { color: var(--danger); font-weight: 600; }
+  footer { max-width: 880px; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--ink-dim); font-size: .88rem; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vantelune Core <span>Workspace</span></h1>
+  <p>Optional team workspace — bounded specialist agents draft, you decide.</p>
+</header>
+
+<main>
+  <div class="disclaimer" role="note">
+    <strong>Agent output is a draft for human review, not a verified fact.</strong>
+    Workspace agents never make final employment, credit, legal, medical, or financial
+    decisions, and they can only propose actions — sending, publishing, buying, deleting,
+    or changing anything needs your explicit approval.
+  </div>
+
+  <section class="card" aria-labelledby="task-heading">
+    <h2 id="task-heading">Start a workspace task</h2>
+    <form id="task-form">
+      <label for="task">Task</label>
+      <textarea id="task" name="task" required maxlength="4000"
+        placeholder="Describe the task, e.g. “Draft a launch plan for the new onboarding flow” or paste meeting notes to summarise."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="kind">Kind</label>
+          <select id="kind" name="kind">
+            <option value="research">Research</option>
+            <option value="drafting">Drafting</option>
+            <option value="planning">Planning</option>
+            <option value="support">Support</option>
+            <option value="meeting-notes">Meeting notes</option>
+            <option value="analysis">Analysis</option>
+          </select>
+        </div>
+        <div>
+          <label for="provider">Provider <span class="hint">(optional)</span></label>
+          <input type="text" id="provider" name="provider" autocomplete="off"
+            placeholder="Leave blank for workspace default">
+        </div>
+        <div>
+          <label for="model">Model <span class="hint">(optional)</span></label>
+          <input type="text" id="model" name="model" autocomplete="off"
+            placeholder="Leave blank for workspace default">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="run-btn" class="btn-run">Run workspace task</button>
+        <button type="button" id="stop-btn" class="btn-stop" disabled>Stop</button>
+        <button type="button" id="refresh-proposals-btn" class="btn-ghost">Refresh proposals</button>
+      </div>
+      <p class="muted">Runs are bounded: at most 4 agents, 12 steps, 2 minutes. You can stop a run at any time.</p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="results-heading" aria-live="polite">
+    <h2 id="results-heading">Results</h2>
+    <p id="run-status" class="status" data-state="idle">No run yet.</p>
+    <p id="run-error" class="error" hidden></p>
+    <div id="human-review-notice" class="disclaimer" hidden></div>
+    <div id="agents"></div>
+    <div id="combined-wrap" hidden>
+      <h3>Combined answer</h3>
+      <p class="muted" id="attribution"></p>
+      <div id="combined" class="combined"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="proposals-heading">
+    <h2 id="proposals-heading">Prompt proposals awaiting review</h2>
+    <p class="muted">
+      Agents may suggest prompt changes, but they can never apply them. Proposals are saved as
+      pending drafts — a human reviews and applies them.
+    </p>
+    <div id="proposals"><p class="muted">No proposals loaded yet.</p></div>
+  </section>
+</main>
+
+<footer>
+  <p><a href="/">← Back to Vantelune Core chat</a></p>
+  <p>Workspace runs are read-only by default. No shell, filesystem, database-write, email,
+  payment, or account access. Web search is unavailable unless a search provider is configured.</p>
+</footer>
+
+<script src="/workspace.js"></script>
+</body>
+</html>

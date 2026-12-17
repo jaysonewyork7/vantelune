@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets and local config — never commit real values
+.env
+.env.*
+!.env.example
+.dev.vars
+*.pem
+*.key
+
+# Runtime state
+data/
+.autonomy/
+.wrangler/
+
+# Build output
+dist/
+
+# OS / editor noise
+.DS_Store
+*.log

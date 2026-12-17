@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vantelune — Command Centre</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1>Vantelune — Command Centre</h1>
+  <p class="subtitle">Moon Base AI's Company Operating System. Local only — nothing here deploys, spends, charges, or broadcasts.</p>
+  <div id="health" class="health">Loading live state…</div>
+  <p class="provenance" id="provenance"></p>
+</header>
+
+<main>
+  <section id="command-section">
+    <h2>Founder Command</h2>
+    <p class="hint">Type a command. It is parsed into a category, departments and one owner, and creates a <strong>proposed-only</strong> task — nothing executes, approves, sends, or deploys from a command.</p>
+    <form id="command-form">
+      <input id="command-input" type="text" maxlength="8000" placeholder="e.g. Build the weekly Vantelune Core status report" autocomplete="off">
+      <button type="submit">Parse &amp; propose task</button>
+    </form>
+    <div id="command-result" class="result"></div>
+    <h3>Proposed tasks</h3>
+    <div id="founder-tasks">Loading…</div>
+  </section>
+
+  <section id="objectives-section">
+    <h2>CEO Intelligence — objectives &amp; priorities</h2>
+    <p class="hint">Objectives in, prioritised task list out. Scores are deterministic and every ranking records its reasons — check them, don't take them on trust.</p>
+    <form id="objective-form">
+      <input id="objective-statement" type="text" placeholder="Objective, e.g. Verify the audit chain and report engine status" required>
+      <input id="objective-department" type="text" placeholder="Department (optional)">
+      <button type="submit">Record objective</button>
+    </form>
+    <div id="priorities">Loading…</div>
+  </section>
+
+  <section id="plans-section">
+    <h2>Planning Engine — command to finite steps</h2>
+    <p class="hint">A Founder command is broken into finite steps, each with an owner, verification criteria, and a dependency on the previous step. Gated categories (BUILD, CONTROL, GROW) stay <strong>proposed</strong> — their steps are never registered until the Founder approves.</p>
+    <form id="plan-form">
+      <input id="plan-command" type="text" placeholder="e.g. Report the current engine status and verify the audit chain" required>
+      <button type="submit">Build plan</button>
+    </form>
+    <div id="plans">Loading…</div>
+  </section>
+
+  <section id="agents-section">
+    <h2>Agents — 18, with missions</h2>
+    <p class="hint">Mission status is the Hour 4 registry record. Live status and performance are derived from real task records in this OS only — no fabricated activity.</p>
+    <p class="hint"><strong>Honest state:</strong> 0 independently verified accomplishments by any side-chat agent in the sleep period; at seed the dashboard was 18 agents / 0 active / 18 backlog. No agent is shown as "active" or "working" until it completes verified work through the engine — until then, backlog/idle.</p>
+    <div id="agents">Loading…</div>
+  </section>
+
+  <section id="tasks-section">
+    <h2>Task board</h2>
+    <form id="task-form">
+      <input id="task-title" type="text" placeholder="Task title" required>
+      <input id="task-owner" type="text" placeholder="Owner slug, e.g. vantelune-core-coordinator" required>
+      <input id="task-priority" type="number" min="1" max="9" value="3" title="Priority (1 = highest)">
+      <input id="task-key" type="text" placeholder="Idempotency key (optional)">
+      <button type="submit">Register task</button>
+    </form>
+    <div class="row">
+      <button id="claim-btn" type="button">Claim next due task</button>
+      <button id="cycle-btn" type="button">Start next cycle (when due)</button>
+      <span id="claim-result" class="result"></span>
+    </div>
+    <div id="tasks">Loading…</div>
+  </section>
+
+  <section id="events-section">
+    <h2>Mission Control — event feed</h2>
+    <p class="hint">Append-only system events. Task status is derived from these events, never from self-reported status.</p>
+    <div id="events">Loading…</div>
+  </section>
+
+  <section id="audit-section">
+    <h2>Audit log</h2>
+    <p class="hint">Append-only, SHA-256 hash-chained. Verification re-hashes every entry and reports the first broken index, if any.</p>
+    <div id="audit">Loading…</div>
+  </section>
+
+  <section id="milestones-section">
+    <h2>Milestones &amp; test runs</h2>
+    <div id="milestones">Loading…</div>
+  </section>
+
+  <section id="guard-section">
+    <h2>Consequential-action guard — Founder-reserved</h2>
+    <p class="hint">Payments, customer broadcasts and deployments are <strong>blocked by default</strong>. No approval record exists. Try one: the guard must refuse it, and the refusal is written to the audit log.</p>
+    <form id="guard-form">
+      <select id="guard-kind">
+        <option value="payment">payment</option>
+        <option value="customer_broadcast">customer_broadcast</option>
+        <option value="deployment">deployment</option>
+      </select>
+      <input id="guard-key" type="text" placeholder="Idempotency key, e.g. pay-001" required>
+      <input id="guard-detail" type="text" placeholder="Detail (what would this do?)">
+      <button type="submit">Attempt consequential action</button>
+    </form>
+    <div id="guard-result" class="result"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Vantelune v0.1.0 — local only. Every number on this page comes from the live API (<code>/api/health</code>, <code>/api/agents</code>, <code>/api/tasks</code>, <code>/api/audit</code>, <code>/api/milestones</code>). No hardcoded counts, no mock data presented as real.</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

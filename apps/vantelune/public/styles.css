@@ -1,0 +1,31 @@
+/* Vantelune — command-centre styles. Plain CSS, no framework. */
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: #1a1a1a; background: #f6f7f9; line-height: 1.45; }
+header, main, footer { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.subtitle { margin: 0 0 12px; color: #555; }
+.health { background: #fff; border: 1px solid #d8dce2; border-radius: 8px; padding: 12px; }
+.provenance { color: #666; font-size: 0.9rem; }
+section { background: #fff; border: 1px solid #d8dce2; border-radius: 8px; padding: 16px; margin: 16px 0; }
+h2 { margin-top: 0; font-size: 1.25rem; }
+h3 { margin-bottom: 6px; }
+.hint { color: #555; font-size: 0.92rem; }
+.muted { color: #666; font-size: 0.88rem; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.85rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid #e2e5ea; padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: #eef1f4; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+input, select, button { font: inherit; padding: 8px 10px; border: 1px solid #c6ccd4; border-radius: 6px; }
+input[type="text"] { flex: 1 1 220px; }
+button { background: #1f6feb; color: #fff; border-color: #1f6feb; cursor: pointer; }
+button:hover { background: #1a5fd0; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.result { color: #333; }
+.evidence { margin-top: 8px; border: 1px solid #e2e5ea; border-radius: 6px; padding: 8px; }
+.evidence label { display: block; margin: 6px 0; font-size: 0.9rem; }
+.evidence input { width: 100%; margin-top: 2px; }
+.st-executing, .st-working, .st-verified, .st-active { color: #0a7a2f; font-weight: 600; }
+.st-blocked, .st-failed { color: #b00020; font-weight: 600; }
+.st-idle, .st-proposed { color: #666; font-weight: 600; }
+footer { color: #666; font-size: 0.88rem; }
