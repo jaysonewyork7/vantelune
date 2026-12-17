@@ -9,8 +9,9 @@ services, and no live external connections.
 
 ## Supported versions
 
-Only the latest commit on the project's main branch is supported. There
-are no released versions and no long-term support branches. If you are
+Only the latest release and the latest commit on the project's main
+branch are supported. The current release is v0.1.0 (2026-12-17).
+There are no long-term support branches. If you are
 running an older checkout, update to the latest commit and re-check
 whether the issue still reproduces before reporting it.
 
