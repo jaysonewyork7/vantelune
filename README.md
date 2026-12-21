@@ -3,6 +3,24 @@
 Open-source release tree from **Moon Base AI**: Vantelune, a local-first
 company operating system, built on the Vantelune Core foundation.
 
+## First mission in under a minute
+
+Node.js 24+. From the repo root:
+
+```bash
+cd apps/vantelune
+npm ci && npm test        # 43 pass / 0 fail
+npm start                 # local server on 127.0.0.1 (see apps/vantelune/README.md for port/env)
+```
+
+Then create one task with an owner (for example
+`vantelune-core-coordinator`), try completing it without evidence — it
+refuses — and complete it with real evidence: files changed, a passing
+test result, verification instructions, and an execution log. Claimed
+evidence is not verified evidence; an independent Critic checks it.
+`apps/vantelune-core/` is the foundation layer; you do not need it for
+your first mission.
+
 ## What is in this repo
 
 - **`apps/vantelune/`** — Vantelune. Turns a Founder objective into
