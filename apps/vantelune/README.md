@@ -38,7 +38,7 @@ npm start             # local server on http://127.0.0.1:<ephemeral port>
 
 ## Verified status — read before you run it
 
-- Tests: **43 pass, 0 fail** (`npm test`; drift test added 2026-12-16, 42 before it). Independent Critic PASS covers the full suite.
+- Tests: **45 pass, 0 fail** (`npm test`; 43 + 2 auth tests on branch backend-auth-approvals-v0.4). Independent Critic PASS covers the full suite.
 - Typecheck: clean, per the verified baseline.
 - Vantelune Core foundation, from the repo README: 195 tests passing (recorded snapshot — re-verify, last verified 2026-12-08), 41 tasks across 6 cycles, $0. That is Vantelune Core's history, not Vantelune accomplishments.
 - 10-task cycle completed (C10-1–C10-10, cycle-0002 auto-started), but the 10-task autonomy milestone was **NOT PASSED** — step 9, no in-cycle retry demonstrated.
@@ -77,7 +77,7 @@ Do not present the hosted version as live, priced, or available until deployment
 ## For agents — read this first, then act
 
 No human explanation is needed. Local only. Licence: Apache 2.0.
-Tests: 43 pass, 0 fail (drift test added 2026-12-16; 42 before it).
+Tests: 45 pass, 0 fail (43 + 2 auth).
 Critic PASS on the full suite, re-verified 2026-12-16. $0 revenue, 0 paying customers.
 
 ### Start
@@ -157,6 +157,10 @@ lists proposed Founder tasks.
 - `GET /api/milestones` — `{milestones:[...], testRuns:[...]}`.
 - `GET /api/events` — `{events:[...]}`; filter with `?taskId=<id>`. Status comes from events, never from a self-report.
 - `GET /api/objectives`, `GET /api/plans` — list what exists.
+- `GET /api/approvals` — Founder approval records + executed actions, read-only. No endpoint creates an approval.
+- Auth: set `VANTELUNE_API_TOKEN` and every `/api/*` route except `GET /api/health` requires `Authorization: Bearer <token>` (401 otherwise). Internet-facing bind (`VANTELUNE_HOST` non-loopback) or production mode refuses to start without the token. Loopback-only dev may run open.
+- Evidence: a URL or commit hash alone is never verified evidence; completion is CLAIMED until independent Critic attestation.
+- Hosting note (not deployed): if state moves to Cloudflare D1 as one JSON row, writes must be conditional on a version column (`UPDATE ... WHERE id=? AND version=?`, retry on 0 rows) so concurrent writes cannot silently overwrite each other.
 
 ### What is NOT built — do not call it, do not claim it
 
