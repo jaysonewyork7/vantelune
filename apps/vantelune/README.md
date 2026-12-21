@@ -158,7 +158,7 @@ lists proposed Founder tasks.
 - `GET /api/events` — `{events:[...]}`; filter with `?taskId=<id>`. Status comes from events, never from a self-report.
 - `GET /api/objectives`, `GET /api/plans` — list what exists.
 - `GET /api/approvals` — Founder approval records + executed actions, read-only. No endpoint creates an approval.
-- Auth: set `VANTELUNE_API_TOKEN` and every `/api/*` route except `GET /api/health` requires `Authorization: Bearer <token>` (401 otherwise). Internet-facing bind (`VANTELUNE_HOST` non-loopback) or production mode refuses to start without the token. Loopback-only dev may run open.
+- Auth: `VANTELUNE_API_TOKEN` is required by default, including localhost; every `/api/*` route except `GET /api/health` requires `Authorization: Bearer <token>` (401 otherwise). The only open mode is explicit `VANTELUNE_ALLOW_OPEN_DEV=1` on `127.0.0.1`/`::1`/`localhost`, outside production and without `VANTELUNE_REQUIRE_AUTH=1`. Never tunnel or proxy open-dev mode; requests carrying known proxy-forwarding headers are refused while no token is set, but headerless tunnels cannot be detected by the server.
 - Evidence: a URL or commit hash alone is never verified evidence; completion is CLAIMED until independent Critic attestation.
 - Hosting note (not deployed): if state moves to Cloudflare D1 as one JSON row, writes must be conditional on a version column (`UPDATE ... WHERE id=? AND version=?`, retry on 0 rows) so concurrent writes cannot silently overwrite each other.
 

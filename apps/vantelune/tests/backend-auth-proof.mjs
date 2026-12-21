@@ -8,11 +8,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const TOKEN = "FAKE-TEST-TOKEN-NOT-A-SECRET";
+const results = [];
+const check = (name, cond, detail = "") => { results.push([name, !!cond, detail]); };
+async function expectRefusal(name, extraEnv) {
+  const env = { ...process.env, PORT: "0", VANTELUNE_DATA_DIR: mkdtempSync(join(tmpdir(), "vantelune-refuse-")), ...extraEnv };
+  delete env.VANTELUNE_API_TOKEN; delete env.VANTELUNE_ALLOW_OPEN_DEV; delete env.NODE_ENV; delete env.VANTELUNE_REQUIRE_AUTH; delete env.VANTELUNE_HOST;
+  Object.assign(env, extraEnv);
+  const c = spawn("node", ["--import", "./register.mjs", "src/server.ts"], { cwd: join(process.cwd(), "apps/vantelune"), env, stdio: ["ignore", "pipe", "pipe"] });
+  let out = ""; c.stdout.on("data", d => out += d); c.stderr.on("data", d => out += d);
+  const code = await Promise.race([new Promise(r => c.once("exit", r)), new Promise(r => setTimeout(() => { c.kill(); r("timeout"); }, 8000))]);
+  check(name, code !== 0 && code !== "timeout" && /refusing to start/.test(out), `exit=${code}`);
+}
+await expectRefusal("no token no open flag refuses start", {});
+await expectRefusal("open flag production refuses", { VANTELUNE_ALLOW_OPEN_DEV: "1", NODE_ENV: "production" });
+await expectRefusal("open flag require-auth refuses", { VANTELUNE_ALLOW_OPEN_DEV: "1", VANTELUNE_REQUIRE_AUTH: "1" });
+await expectRefusal("open flag non-loopback refuses", { VANTELUNE_ALLOW_OPEN_DEV: "1", VANTELUNE_HOST: "0.0.0.0" });
 const appDir = join(process.cwd(), "apps/vantelune"); // run from repo root
 const dataDir = mkdtempSync(join(tmpdir(), "vantelune-v04-"));
 const child = spawn("node", ["--import", "./register.mjs", "src/server.ts"], {
   cwd: appDir,
-  env: { ...process.env, PORT: "0", VANTELUNE_DATA_DIR: dataDir, VANTELUNE_API_TOKEN: TOKEN },
+  env: { ...process.env, PORT: "0", VANTELUNE_DATA_DIR: dataDir, VANTELUNE_API_TOKEN: TOKEN, VANTELUNE_ALLOW_OPEN_DEV: "" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let out = "";
@@ -25,8 +40,6 @@ const base = await new Promise((resolve, reject) => {
   });
   child.stderr.on("data", (d) => { out += d; });
 });
-const results = [];
-const check = (name, cond, detail = "") => { results.push([name, !!cond, detail]); };
 async function req(method, path, { token, body } = {}) {
   const r = await fetch(base + path, {
     method,

@@ -13,6 +13,10 @@ import { join } from "node:path";
 import { startServer, type StartedServer } from "../src/server.js";
 import { defaultVanteluneCoreRoot } from "../src/foundation.js";
 
+// Tests run loopback-only open-dev explicitly; production/default requires token.
+process.env.VANTELUNE_ALLOW_OPEN_DEV = "1";
+delete process.env.VANTELUNE_API_TOKEN;
+
 let started: StartedServer | null = null;
 
 async function boot(): Promise<StartedServer> {

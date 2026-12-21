@@ -29,14 +29,15 @@
 //   GET  /api/approvals         — Founder approval records + executed actions (read-only;
 //                                 no endpoint creates an approval — out-of-band only)
 //
-// Auth: if VANTELUNE_API_TOKEN is set in the environment, every /api/*
-// route except GET /api/health requires `Authorization: Bearer <token>`
-// (constant-time compare). Unset = local-only open mode (127.0.0.1 bind).
-// Production mode (VANTELUNE_REQUIRE_AUTH=1 or NODE_ENV=production)
-// REFUSES TO START without VANTELUNE_API_TOKEN. No token hardcoded/logged.
-// Internet-facing bind (VANTELUNE_HOST non-loopback, e.g. 0.0.0.0) ALWAYS
-// refuses to start without a token, even if the flags above were forgotten.
-// Loopback-only dev (127.0.0.1/::1/localhost) may run open locally.
+// Auth: VANTELUNE_API_TOKEN is required by default, including localhost.
+// Every /api/* route except GET /api/health requires
+// `Authorization: Bearer <token>` (constant-time compare).
+// The only open mode is explicit VANTELUNE_ALLOW_OPEN_DEV=1 on a loopback
+// host (127.0.0.1/::1/localhost), outside production and without
+// VANTELUNE_REQUIRE_AUTH=1. Never tunnel/proxy open-dev mode: requests
+// carrying known proxy-forwarding headers are refused while no token is
+// set, but headerless tunnels cannot be detected by the server.
+// No token is hardcoded or logged.
 //
 // Run: npm start (PORT env optional). Started by tests on an ephemeral
 // port via startServer().
@@ -165,6 +166,13 @@ export function createRequestHandler(
       }
 
       // ---- Auth gate (all API except health) ----
+      if (!apiToken && path.startsWith("/api/") && path !== "/api/health" &&
+          ["x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "forwarded",
+           "x-real-ip", "cf-connecting-ip", "true-client-ip", "via",
+           "x-original-forwarded-for"].some((h) => req.headers[h])) {
+        sendJson(res, 403, { error: "open-dev mode must not be exposed through a tunnel or proxy" });
+        return;
+      }
       if (apiToken && path.startsWith("/api/") && path !== "/api/health") {
         if (!bearerAuthorized(req, apiToken)) {
           res.writeHead(401, { "content-type": "application/json; charset=utf-8", "www-authenticate": "Bearer" });
@@ -442,10 +450,14 @@ export function createRequestHandler(
 
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "::1", "localhost"]);
 export function assertAuthConfig(env: NodeJS.ProcessEnv = process.env, host: string = env.VANTELUNE_HOST ?? "127.0.0.1"): void {
-  const requireAuth = env.VANTELUNE_REQUIRE_AUTH === "1" || env.NODE_ENV === "production";
+  const requireAuth = (env.VANTELUNE_REQUIRE_AUTH ?? "").trim() === "1" || (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
   const internetFacing = !LOOPBACK_HOSTS.has(host.trim().toLowerCase());
-  if ((requireAuth || internetFacing) && !(env.VANTELUNE_API_TOKEN ?? "").trim()) {
-    throw new Error("refusing to start: internet-facing/production server requires VANTELUNE_API_TOKEN");
+  const openDev = env.VANTELUNE_ALLOW_OPEN_DEV === "1";
+  if (openDev && (requireAuth || internetFacing)) {
+    throw new Error("refusing to start: VANTELUNE_ALLOW_OPEN_DEV=1 is forbidden in production, with VANTELUNE_REQUIRE_AUTH=1, or on a non-loopback host");
+  }
+  if (!openDev && !(env.VANTELUNE_API_TOKEN ?? "").trim()) {
+    throw new Error("refusing to start: VANTELUNE_API_TOKEN is required by default (including localhost); set it, or explicitly set VANTELUNE_ALLOW_OPEN_DEV=1 for loopback-only development");
   }
 }
 

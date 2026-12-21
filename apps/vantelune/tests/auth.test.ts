@@ -12,12 +12,21 @@ test("production mode refuses start without VANTELUNE_API_TOKEN", () => {
   assert.throws(() => assertAuthConfig({ VANTELUNE_REQUIRE_AUTH: "1" }), /refusing to start/);
   assert.throws(() => assertAuthConfig({ NODE_ENV: "production" }), /refusing to start/);
   assert.doesNotThrow(() => assertAuthConfig({ VANTELUNE_REQUIRE_AUTH: "1", VANTELUNE_API_TOKEN: "x" }));
-  assert.doesNotThrow(() => assertAuthConfig({}));
+  assert.throws(() => assertAuthConfig({}), /refusing to start/);
+  assert.throws(() => assertAuthConfig({}, "127.0.0.1"), /refusing to start/);
+  assert.doesNotThrow(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1" }, "127.0.0.1"));
+  assert.doesNotThrow(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1" }, "::1"));
+  assert.doesNotThrow(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1" }, "localhost"));
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1", NODE_ENV: "production" }), /refusing to start/);
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1", VANTELUNE_REQUIRE_AUTH: "1" }), /refusing to start/);
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1" }, "0.0.0.0"), /refusing to start/);
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1", VANTELUNE_HOST: "192.168.1.10" }), /refusing to start/);
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1", NODE_ENV: "Production" }), /refusing to start/);
+  assert.throws(() => assertAuthConfig({ VANTELUNE_ALLOW_OPEN_DEV: "1", VANTELUNE_REQUIRE_AUTH: " 1" }), /refusing to start/);
   // Internet-facing bind refuses without token even if flags forgotten
   assert.throws(() => assertAuthConfig({}, "0.0.0.0"), /refusing to start/);
   assert.throws(() => assertAuthConfig({ VANTELUNE_HOST: "0.0.0.0" }), /refusing to start/);
   assert.doesNotThrow(() => assertAuthConfig({ VANTELUNE_API_TOKEN: "x" }, "0.0.0.0"));
-  assert.doesNotThrow(() => assertAuthConfig({}, "127.0.0.1"));
 });
 
 test("unauthenticated /api/tasks gets 401, health stays public", async () => {
@@ -35,4 +44,14 @@ test("unauthenticated /api/tasks gets 401, health stays public", async () => {
   assert.equal((await run("/api/tasks", "Bearer test-token")).status, 200);
   assert.equal((await run("/api/health")).status, 200);
   assert.equal((await run("/api/approvals")).status, 401);
+});
+
+test("open-dev mode refuses proxy-forwarded API requests", async () => {
+  const store = createStore(mkdtempSync(join(tmpdir(), "vantelune-proxy-")));
+  const handler = createRequestHandler(store, "");
+  let status = 0;
+  const req: any = { url: "/api/tasks", method: "GET", headers: { "cf-connecting-ip": "203.0.113.10" } };
+  const res: any = { writeHead(s: number) { status = s; }, end() {} };
+  await handler(req, res);
+  assert.equal(status, 403);
 });
