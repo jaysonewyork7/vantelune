@@ -38,7 +38,7 @@ From `apps/vantelune/`:
 
 ```sh
 npm run seed          # create data/state.json (skips if it exists)
-npm test              # node:test — currently 42 tests, 0 fail expected
+npm test              # node:test — currently 43 tests, 0 fail expected
 npm run typecheck     # tsc --noEmit — must be clean
 npm start             # local server on http://127.0.0.1:<ephemeral port>
 ```
@@ -53,7 +53,7 @@ must include:
 
 - **Files changed** — the actual diff, kept as small as the change allows.
 - **A passing test result** — the real `npm test` output (currently
-  42 pass, 0 fail) and `npm run typecheck` clean. New behaviour needs a
+  43 pass, 0 fail) and `npm run typecheck` clean. New behaviour needs a
   new or updated test that exercises the real engine, guard, audit chain,
   or HTTP server — not a mock of the thing being proven.
 - **Verification instructions** — the exact commands a reviewer runs to
@@ -93,7 +93,7 @@ number you measured.
 
 ## Pull request checklist
 
-- [ ] `npm test` passes (42 pass, 0 fail, or the new count if tests were added — re-run, don't guess)
+- [ ] `npm test` passes (43 pass, 0 fail, or the new count if tests were added — re-run, don't guess)
 - [ ] `npm run typecheck` is clean
 - [ ] New/changed behaviour has a test
 - [ ] `README.md` numbers updated only from a fresh test run
