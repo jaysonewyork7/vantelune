@@ -26,11 +26,24 @@
 //   GET  /api/audit             — OS audit chain + engine log, both verified
 //   GET  /api/milestones        — milestones + test runs
 //   GET  /api/events            — Mission Control event feed (?taskId=)
+//   GET  /api/approvals         — Founder approval records + executed actions (read-only;
+//                                 no endpoint creates an approval — out-of-band only)
+//
+// Auth: VANTELUNE_API_TOKEN is required by default, including localhost.
+// Every /api/* route except GET /api/health requires
+// `Authorization: Bearer <token>` (constant-time compare).
+// The only open mode is explicit VANTELUNE_ALLOW_OPEN_DEV=1 on a loopback
+// host (127.0.0.1/::1/localhost), outside production and without
+// VANTELUNE_REQUIRE_AUTH=1. Never tunnel/proxy open-dev mode: requests
+// carrying known proxy-forwarding headers are refused while no token is
+// set, but headerless tunnels cannot be detected by the server.
+// No token is hardcoded or logged.
 //
 // Run: npm start (PORT env optional). Started by tests on an ephemeral
 // port via startServer().
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -59,6 +72,15 @@ function verifyEvidenceTruth(evidence: Evidence): string[] {
   }
   if (evidence.commitHash != null && !/^[0-9a-f]{40}$/i.test(evidence.commitHash)) {
     problems.push("commitHash is not a full 40-char SHA");
+  }
+  // A URL or hash alone is never verified evidence: require at least one
+  // existing workspace file or a build result with exitCode 0. Even then
+  // status is CLAIMED until independent Critic attestation.
+  const hasFile = (evidence.filesChanged ?? []).some((f) => typeof f === "string" && f.trim().length > 0);
+  const hasBuild = (evidence.buildResults ?? []).some((b: any) => b && b.exitCode === 0);
+  const hasUrlOrHash = Boolean((evidence as any).commitHash || (evidence as any).url || (evidence as any).evidenceUrl);
+  if (hasUrlOrHash && !hasFile && !hasBuild) {
+    problems.push("evidence is URL/hash-only: attach existing files or a passing build result (still CLAIMED, not VERIFIED)");
   }
   return problems;
 }
@@ -110,7 +132,19 @@ export interface StartedServer {
   close(): Promise<void>;
 }
 
-export function createRequestHandler(store: VanteluneStore) {
+function bearerAuthorized(req: IncomingMessage, expectedToken: string): boolean {
+  const header = req.headers.authorization ?? "";
+  const presented = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!presented) return false;
+  const a = createHash("sha256").update(presented).digest();
+  const b = createHash("sha256").update(expectedToken).digest();
+  return timingSafeEqual(a, b);
+}
+
+export function createRequestHandler(
+  store: VanteluneStore,
+  apiToken: string = process.env.VANTELUNE_API_TOKEN ?? "",
+) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     try {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -131,6 +165,22 @@ export function createRequestHandler(store: VanteluneStore) {
         return;
       }
 
+      // ---- Auth gate (all API except health) ----
+      if (!apiToken && path.startsWith("/api/") && path !== "/api/health" &&
+          ["x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "forwarded",
+           "x-real-ip", "cf-connecting-ip", "true-client-ip", "via",
+           "x-original-forwarded-for"].some((h) => req.headers[h])) {
+        sendJson(res, 403, { error: "open-dev mode must not be exposed through a tunnel or proxy" });
+        return;
+      }
+      if (apiToken && path.startsWith("/api/") && path !== "/api/health") {
+        if (!bearerAuthorized(req, apiToken)) {
+          res.writeHead(401, { "content-type": "application/json; charset=utf-8", "www-authenticate": "Bearer" });
+          res.end(JSON.stringify({ error: "unauthorized: valid Bearer token required" }));
+          return;
+        }
+      }
+
       // ---- Health ----
       if (method === "GET" && path === "/api/health") {
         sendJson(res, 200, {
@@ -138,6 +188,7 @@ export function createRequestHandler(store: VanteluneStore) {
           product: "vantelune",
           version: "0.1.0",
           localOnly: true,
+          authRequired: Boolean(apiToken),
           foundation: FOUNDATION,
           summary: store.getEngineSummary(),
         });
@@ -379,6 +430,16 @@ export function createRequestHandler(store: VanteluneStore) {
         return;
       }
 
+      // ---- Founder approvals (read-only) ----
+      if (method === "GET" && path === "/api/approvals") {
+        sendJson(res, 200, {
+          approvals: store.getApprovals(),
+          executedActions: store.getExecutedActions(),
+          note: "Read-only. No endpoint creates a Founder approval; consequential actions stay blocked (403) without an out-of-band approval record.",
+        });
+        return;
+      }
+
       sendJson(res, 404, { error: `unknown route: ${method} ${path}` });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -387,7 +448,21 @@ export function createRequestHandler(store: VanteluneStore) {
   };
 }
 
-export function startServer(dataDir: string = DEFAULT_DATA_DIR, port: number = 0): Promise<StartedServer> {
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "::1", "localhost"]);
+export function assertAuthConfig(env: NodeJS.ProcessEnv = process.env, host: string = env.VANTELUNE_HOST ?? "127.0.0.1"): void {
+  const requireAuth = (env.VANTELUNE_REQUIRE_AUTH ?? "").trim() === "1" || (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
+  const internetFacing = !LOOPBACK_HOSTS.has(host.trim().toLowerCase());
+  const openDev = env.VANTELUNE_ALLOW_OPEN_DEV === "1";
+  if (openDev && (requireAuth || internetFacing)) {
+    throw new Error("refusing to start: VANTELUNE_ALLOW_OPEN_DEV=1 is forbidden in production, with VANTELUNE_REQUIRE_AUTH=1, or on a non-loopback host");
+  }
+  if (!openDev && !(env.VANTELUNE_API_TOKEN ?? "").trim()) {
+    throw new Error("refusing to start: VANTELUNE_API_TOKEN is required by default (including localhost); set it, or explicitly set VANTELUNE_ALLOW_OPEN_DEV=1 for loopback-only development");
+  }
+}
+
+export function startServer(dataDir: string = DEFAULT_DATA_DIR, port: number = 0, host: string = process.env.VANTELUNE_HOST ?? "127.0.0.1"): Promise<StartedServer> {
+  assertAuthConfig(process.env, host);
   const store = createStore(dataDir);
   const handler = createRequestHandler(store);
   const server = createServer((req, res) => {
@@ -395,13 +470,13 @@ export function startServer(dataDir: string = DEFAULT_DATA_DIR, port: number = 0
   });
   return new Promise((resolvePromise, rejectPromise) => {
     server.once("error", rejectPromise);
-    server.listen(port, "127.0.0.1", () => {
+    server.listen(port, host, () => {
       const address = server.address();
       const actualPort = typeof address === "object" && address !== null ? address.port : port;
       resolvePromise({
         store,
         port: actualPort,
-        url: `http://127.0.0.1:${actualPort}`,
+        url: `http://${host}:${actualPort}`,
         close() {
           return new Promise<void>((resolveClose) => {
             server.close(() => resolveClose());

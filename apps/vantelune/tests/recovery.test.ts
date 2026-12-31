@@ -12,6 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startServer, type StartedServer } from "../src/server.js";
 
+// Tests run loopback-only open-dev explicitly; production/default requires token.
+process.env.VANTELUNE_ALLOW_OPEN_DEV = "1";
+delete process.env.VANTELUNE_API_TOKEN;
+
 const dir = mkdtempSync(join(tmpdir(), "vantelune-recovery-"));
 let first: StartedServer | null = null;
 let second: StartedServer | null = null;

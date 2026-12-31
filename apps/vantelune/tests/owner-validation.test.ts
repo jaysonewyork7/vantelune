@@ -16,6 +16,10 @@ import { createStore } from "../src/store.js";
 import { AGENTS, resolveOwnerSlug } from "../src/agents.js";
 import { startServer, type StartedServer } from "../src/server.js";
 
+// Tests run loopback-only open-dev explicitly; production/default requires token.
+process.env.VANTELUNE_ALLOW_OPEN_DEV = "1";
+delete process.env.VANTELUNE_API_TOKEN;
+
 function tempStore() {
   return createStore(mkdtempSync(join(tmpdir(), "vantelune-owner-")));
 }
