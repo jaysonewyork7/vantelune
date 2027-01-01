@@ -47,10 +47,7 @@ your first mission.
 - **No continuous 24/7 autonomous operation.** The engine runs
   coordinated cycles; the 10-task autonomy milestone is **not passed**
   (step 9: no in-cycle retry demonstrated).
-- Tests: Vantelune **43 pass / 0 fail**, Vantelune Core **195 pass /
-  0 fail**, typechecks clean — verified locally 2026-12-10 and
-  re-verified in this tree 2026-12-16. Run them yourself:
-  `npm ci && npm test` in each app folder (Node.js 24+).
+- Tests and typechecks: run fresh in each app folder and inspect the latest GitHub Actions run. Historical test counts are snapshots, not a live status indicator. Commands: `npm ci && npm test && npm run typecheck` (Node.js 24+).
 - 99.99% reliability is a long-term engineering target, not an
   established capability. The term used is superintelligence-grade
   orchestration — never superintelligence or AGI.
@@ -59,6 +56,10 @@ your first mission.
 
 Apache License 2.0 for the whole tree — see `LICENSE` at the root and
 in each app folder.
+
+## DND Basketball SG specification
+
+The planning specification for DND Basketball SG — including U8/U10 programmes, parent journey, safeguarding and privacy boundaries, commercial workflows, human approval gates, and bounded autonomous CTO execution — is in [`apps/vantelune/docs/dnd/DND-MASTER-SPECIFICATION.md`](apps/vantelune/docs/dnd/DND-MASTER-SPECIFICATION.md). It does not claim a live DND service or integration.
 
 ## Contributing and security
 
