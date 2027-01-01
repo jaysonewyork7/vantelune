@@ -78,4 +78,4 @@ No public deployment, no spending, no paid services, no Stripe charging, no cust
 The DND Basketball SG planning specification, parent journey, safeguarding boundaries, data model, approval matrix and bounded CTO flow are documented in [`dnd/DND-MASTER-SPECIFICATION.md`](dnd/DND-MASTER-SPECIFICATION.md). It is a planning document, not evidence of a live DND service.
 
 ---
-Draft by Vantelune Core Drafter, MB-03. Sources: `src/server.ts` (exact routes, payloads, status codes), `src/guard.ts` (exact guard rules), `tests/api.test.ts` (exact evidence and error shapes), `README.md` (42/42, Apache 2.0, NOT-built list). No endpoint, field, or rule invented beyond those sources.
+Draft by Vantelune Core Drafter, MB-03. Sources: `src/server.ts` (exact routes, payloads, status codes), `src/guard.ts` (exact guard rules), `tests/api.test.ts` (exact evidence and error shapes), `README.md` (project status, Apache 2.0, NOT-built list). No endpoint, field, or rule invented beyond those sources.
