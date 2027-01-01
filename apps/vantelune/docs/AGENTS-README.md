@@ -1,7 +1,24 @@
 # Vantelune — AGENTS README
 
-Read this file, then act. No human explanation is needed. Local only.
-Licence: Apache 2.0. Tests: 42 pass, 0 fail. Critic PASS on the full 42, re-verified 2026-12-10 ~16:09 +08. $0 revenue, 0 paying customers.
+Read this file, then act. No human explanation is needed. Local only. Licence: Apache 2.0.
+
+**Evidence rule:** test counts and verification status are time-bound. Run the commands below and use the latest CI run; do not repeat historical counts as current proof. This file describes the API contract, not evidence that a deployment or live integration exists.
+
+## First verified mission — fast path
+
+From a clean checkout, install dependencies once. For subsequent runs, start the app and verify the health/agent endpoints before creating work:
+
+```sh
+cd apps/vantelune
+npm ci
+npm run seed
+npm start
+# In another terminal, use the exact URL printed by npm start:
+curl -fsS http://127.0.0.1:<PORT>/api/health
+curl -fsS http://127.0.0.1:<PORT>/api/agents
+```
+
+Create one small task with a registered agent owner, execute it, and submit all four evidence fields (filesChanged, buildResults, verificationInstructions, executionLogs). Re-run the relevant test and typecheck commands before calling it verified. A task is not verified merely because an agent says it is done.
 
 ## Start
 ```sh
@@ -55,6 +72,10 @@ Fail instead: `POST /api/tasks/:id/fail` `{"error":"<non-empty string>"}` → `2
 
 ## What is NOT built — do not call it, do not claim it
 No public deployment, no spending, no paid services, no Stripe charging, no customer broadcasts, no production credentials, no remote D1, no provider keys, no external connections. No live GitHub / Cloudflare / Google Workspace integrations (prepare-only in `docs/integrations.md`). No continuous 24/7 operation. No 10-task autonomy milestone passed (cycle completed, step 9 no in-cycle retry demonstrated). No 99.99% reliability claim — it is a target, not a capability. No superintelligence / AGI. Starts at 0 tasks / 0 cycles.
+
+## Related business specification
+
+The DND Basketball SG planning specification, parent journey, safeguarding boundaries, data model, approval matrix and bounded CTO flow are documented in [`dnd/DND-MASTER-SPECIFICATION.md`](dnd/DND-MASTER-SPECIFICATION.md). It is a planning document, not evidence of a live DND service.
 
 ---
 Draft by Vantelune Core Drafter, MB-03. Sources: `src/server.ts` (exact routes, payloads, status codes), `src/guard.ts` (exact guard rules), `tests/api.test.ts` (exact evidence and error shapes), `README.md` (42/42, Apache 2.0, NOT-built list). No endpoint, field, or rule invented beyond those sources.
