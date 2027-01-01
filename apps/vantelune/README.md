@@ -38,8 +38,7 @@ npm start             # local server on http://127.0.0.1:<ephemeral port>
 
 ## Verified status — read before you run it
 
-- Tests: **45 pass, 0 fail** (`npm test`; 43 + 2 auth tests on branch backend-auth-approvals-v0.4). Independent Critic PASS covers the full suite.
-- Typecheck: clean, per the verified baseline.
+- Tests and typecheck: run fresh using `npm test` and `npm run typecheck`; consult the latest GitHub Actions run for clean-checkout evidence. Historical local counts are not a current pass claim.
 - Vantelune Core foundation, from the repo README: 195 tests passing (recorded snapshot — re-verify, last verified 2026-12-08), 41 tasks across 6 cycles, $0. That is Vantelune Core's history, not Vantelune accomplishments.
 - 10-task cycle completed (C10-1–C10-10, cycle-0002 auto-started), but the 10-task autonomy milestone was **NOT PASSED** — step 9, no in-cycle retry demonstrated.
 - Starts at 0 tasks / 0 cycles. Nothing here claims Vantelune Core's work as its own.
@@ -77,8 +76,7 @@ Do not present the hosted version as live, priced, or available until deployment
 ## For agents — read this first, then act
 
 No human explanation is needed. Local only. Licence: Apache 2.0.
-Tests: 45 pass, 0 fail (43 + 2 auth).
-Critic PASS on the full suite, re-verified 2026-12-16. $0 revenue, 0 paying customers.
+Run the current test and typecheck commands before claiming a pass; use the latest CI run as clean-checkout evidence. $0 revenue, 0 paying customers.
 
 ### Start
 
